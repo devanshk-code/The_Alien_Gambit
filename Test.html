@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>How efficient is the Alien Gambit at different elo levels?</h1>
+
+<p>Drag the blue slider or click a dot to see how effective the Alien Gambit is at different rating levels.</p>
+
+<style>
+
+  .gambit-meter-box {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    background: #f9f9f9;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 25px;
+    margin: 20px 0;}
+ 
+  .bar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90px;}
+  
+  .vertical-track {
+    width: 44px;
+    height: 220px;
+    background-color: #e0e0e0;
+    border: 2px solid #333;
+    border-radius: 6px;
+    display: flex;
+    align-items: flex-end; 
+    overflow: hidden;}
+  
+  .green-fill {
+    width: 100%;
+    height: 75%;
+    background-color: #28a745;
+    transition: height 0.25s ease;}
+
+  .efficiency-label {
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 8px;
+    color: #28a745;}
+
+  .slider-wrapper {
+    flex: 1;}
+  
+  .elo-readout {
+    font-size: 20px;
+    font-weight: bold;
+    color: #0066cc;
+    margin-bottom: 12px;}
+  
+  .blue-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 10px;
+    background: #007bff;
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;}
+  
+  .blue-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #004494;
+    border: 3px solid #fff;
+    box-shadow: 0 0 4px rgba(0,0,0,0.4);
+    cursor: pointer;}
+  
+  .dots-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding: 0 4px;}
+  
+  .elo-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #007bff;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;}
+  
+  .elo-dot:hover {
+    transform: scale(1.4);
+    background-color: #004494;}
+  
+  .elo-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #555;
+    margin-top: 6px;}
+  
+  #eloNote {
+    margin-top: 15px;
+    font-style: italic;
+    color: #333;}
+  
+</style>
+
+<div class="gambit-meter-box">
+  <div class="bar-wrapper">
+    <div class="vertical-track">
+      <div class="green-fill" id="greenBar"></div>
+    </div>
+    <div class="efficiency-label" id="effText">75%</div>
+    <small>Efficiency</small>
+  </div>
+
+  <div class="slider-wrapper">
+    <div class="elo-readout">Rating: <span id="eloValue">800</span> Elo</div>
+    <input type="range" min="100" max="2500" step="100" value="800" class="blue-slider" id="eloSlider">
+    <div class="dots-row" id="dotsContainer"></div>
+    <div class="elo-ticks">
+      <span>100</span>
+      <span>500</span>
+      <span>1000</span>
+      <span>1500</span>
+      <span>2000</span>
+      <span>2500</span>
+    </div>
+    <p id="eloNote">At 800 Elo, most opponents fall directly into the Bg4 pin trap.</p>
+  </div>
+</div>
+
+<script>
+  const slider = document.getElementById('eloSlider');
+  const greenBar = document.getElementById('greenBar');
+  const effText = document.getElementById('effText');
+  const eloValue = document.getElementById('eloValue');
+  const eloNote = document.getElementById('eloNote');
+  const dotsContainer = document.getElementById('dotsContainer');
+
+  const efficiencyByElo = {
+    100: 78, 200: 80, 300: 82, 400: 84, 500: 85,
+    600: 83, 700: 80, 800: 76, 900: 72, 1000: 68,
+    1100: 64, 1200: 60, 1300: 56, 1400: 52, 1500: 48,
+    1600: 44, 1700: 40, 1800: 36, 1900: 32, 2000: 28,
+    2100: 24, 2200: 20, 2300: 17, 2400: 14, 2500: 12};
+
+  function updateMeter(elo) {
+    const eff = efficiencyByElo[elo] || 50;
+    eloValue.textContent = elo;
+    greenBar.style.height = eff + '%';
+    effText.textContent = eff + '%';
+    if (elo <= 800) {
+      eloNote.textContent = `At ${elo} Elo, opponents fall for it very easily as long as they know how to play the Caro-Kann.`;
+    } else if (elo <= 1400) {
+      eloNote.textContent = `At ${elo} Elo, it works well very well, and is defenitely worth giving a try as most players do not know how to properly defened against it.`;
+    } else if (elo <= 2100) {
+      eloNote.textContent = `At ${elo} Elo, most players will know how to defend against the Alien Gambit.`;
+    } else {
+      eloNote.textContent = `At ${elo} Elo, it berely works as at this level you still have to out do the player in the middle game, the Alien Gambit allows a good positional advantage, but in higher elo games it barely works.`;}}   
+
+  for (let e = 100; e <= 2500; e += 100) {
+    const dot = document.createElement('div');
+    dot.className = 'elo-dot';
+    dot.title = e + ' Elo';
+    dot.onclick = () => {
+      slider.value = e;
+      updateMeter(e);};    
+    dotsContainer.appendChild(dot);}  
+
+  slider.addEventListener('input', (e) => {
+    updateMeter(Number(e.target.value));});
+
+  updateMeter(800);
+
+</script>
+</body>
+</html>
